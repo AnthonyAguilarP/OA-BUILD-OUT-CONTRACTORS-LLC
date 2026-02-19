@@ -1,137 +1,127 @@
-// ====== LANGUAGE SYSTEM ======
-let currentLanguage = localStorage.getItem('language') || 'en';
+// Mobile menu toggle
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+const navLinks = document.querySelectorAll('.nav-link, .mobile-nav-link');
 
-const translations = {
-    en: {
-        'Home': 'Home',
-        'Our Story': 'Our Story',
-        'Services': 'Services',
-        'Gallery': 'Gallery',
-        'Contact': 'Contact',
-        'Build Your Vision': 'Build Your Vision',
-        'Professional Construction & Renovation Services': 'Professional Construction & Renovation Services',
-        'Get a Quote': 'Get a Quote',
-        'Our Story': 'Our Story',
-        'Projects Completed': 'Projects Completed',
-        'Years Experience': 'Years Experience',
-        'Client Satisfaction': 'Client Satisfaction',
-        'Our Services': 'Our Services',
-        'Construction': 'Construction',
-        'Renovations': 'Renovations',
-        'Design': 'Design',
-        'Maintenance': 'Maintenance',
-        'Our Work Gallery': 'Our Work Gallery',
-        'All': 'All',
-        'Residential': 'Residential',
-        'Commercial': 'Commercial',
-        'Renovation': 'Renovation',
-        'Get In Touch': 'Get In Touch',
-        'Phone': 'Phone',
-        'Email': 'Email',
-        'Location': 'Location',
-        'Send Message': 'Send Message'
-    },
-    es: {
-        'Home': 'Inicio',
-        'Our Story': 'Nuestra Historia',
-        'Services': 'Servicios',
-        'Gallery': 'Galería',
-        'Contact': 'Contacto',
-        'Build Your Vision': 'Construye Tu Visión',
-        'Professional Construction & Renovation Services': 'Servicios Profesionales de Construcción y Renovación',
-        'Get a Quote': 'Solicita Presupuesto',
-        'Our Story': 'Nuestra Historia',
-        'Projects Completed': 'Proyectos Completados',
-        'Years Experience': 'Años de Experiencia',
-        'Client Satisfaction': 'Satisfacción del Cliente',
-        'Our Services': 'Nuestros Servicios',
-        'Construction': 'Construcción',
-        'Renovations': 'Renovaciones',
-        'Design': 'Diseño',
-        'Maintenance': 'Mantenimiento',
-        'Our Work Gallery': 'Galería de Nuestro Trabajo',
-        'All': 'Todo',
-        'Residential': 'Residencial',
-        'Commercial': 'Comercial',
-        'Renovation': 'Renovación',
-        'Get In Touch': 'Ponte en Contacto',
-        'Phone': 'Teléfono',
-        'Email': 'Email',
-        'Location': 'Ubicación',
-        'Send Message': 'Enviar Mensaje'
-    }
-};
-
-function updateLanguage() {
-    const elements = document.querySelectorAll('[data-en][data-es]');
-    elements.forEach(el => {
-        const text = el.getAttribute(`data-${currentLanguage}`);
-        if (text && !el.hasAttribute('data-placeholder-en')) {
-            el.textContent = text;
-        }
-    });
-
-    const inputElements = document.querySelectorAll('[data-placeholder-en][data-placeholder-es]');
-    inputElements.forEach(el => {
-        const placeholder = el.getAttribute(`data-placeholder-${currentLanguage}`);
-        if (placeholder) {
-            el.placeholder = placeholder;
-        }
-    });
-
-    document.documentElement.lang = currentLanguage;
-    localStorage.setItem('language', currentLanguage);
-}
-
-const languageBtn = document.getElementById('languageBtn');
-if (languageBtn) {
-    languageBtn.addEventListener('click', () => {
-        currentLanguage = currentLanguage === 'en' ? 'es' : 'en';
-        const langText = document.getElementById('langText');
-        langText.textContent = currentLanguage === 'en' ? 'ES' : 'EN';
-        updateLanguage();
-    });
-
-    document.getElementById('langText').textContent = currentLanguage === 'en' ? 'ES' : 'EN';
-    updateLanguage();
-}
-
-// ====== MOBILE MENU ======
-const menuToggle = document.getElementById('menuToggle');
-const navMenu = document.getElementById('navMenu');
-const navLinks = document.querySelectorAll('.nav-link');
-
-if (menuToggle) {
-    menuToggle.addEventListener('click', () => {
-        menuToggle.classList.toggle('active');
-        navMenu.classList.toggle('active');
+if (hamburger) {
+    hamburger.addEventListener('click', () => {
+        hamburger.classList.toggle('active');
+        mobileMenu.classList.toggle('active');
     });
 }
 
+// Close mobile menu when clicking on a link
 navLinks.forEach(link => {
     link.addEventListener('click', () => {
-        if (menuToggle) {
-            menuToggle.classList.remove('active');
+        hamburger?.classList.remove('active');
+        mobileMenu?.classList.remove('active');
+    });
+});
+
+// Language toggle
+const langToggle = document.getElementById('langToggle');
+if (langToggle) {
+    langToggle.addEventListener('click', () => {
+        const currentLang = getLanguage();
+        const newLang = currentLang === 'en' ? 'es' : 'en';
+        setLanguage(newLang);
+    });
+}
+
+// Form handling
+const contactForm = document.getElementById('contactForm');
+if (contactForm) {
+    contactForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const phone = document.getElementById('phone').value;
+        const project = document.getElementById('project').value;
+        const message = document.getElementById('message').value;
+        
+        // Validate form
+        if (!name || !email || !phone || !project || !message) {
+            alert(t('form.error'));
+            return;
         }
-        if (navMenu) {
-            navMenu.classList.remove('active');
+        
+        // Show success message
+        alert(t('form.success'));
+        
+        // Reset form
+        contactForm.reset();
+    });
+}
+
+// Smooth scroll for navigation links
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
         }
     });
 });
 
-// ====== ACTIVE NAV LINK ON SCROLL ======
+// Intersection Observer for scroll animations
+const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -100px 0px'
+};
+
+const observer = new IntersectionObserver(function(entries) {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+            observer.unobserve(entry.target);
+        }
+    });
+}, observerOptions);
+
+// Observe all service cards, gallery items, portfolio items, and feature items
+document.querySelectorAll('.service-card, .gallery-item, .portfolio-item, .feature-item').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+});
+
+// Navbar scroll effect
+const navbar = document.querySelector('.navbar');
+let lastScrollTop = 0;
+
+window.addEventListener('scroll', () => {
+    let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+    
+    if (scrollTop > 100) {
+        navbar.style.boxShadow = '0 4px 16px rgba(26, 58, 82, 0.1)';
+    } else {
+        navbar.style.boxShadow = '0 2px 12px rgba(26, 58, 82, 0.1)';
+    }
+    
+    lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
+});
+
+// Add active class to nav links based on scroll position
 window.addEventListener('scroll', () => {
     let current = '';
-    const sections = document.querySelectorAll('section[id]');
-
+    const sections = document.querySelectorAll('section');
+    
     sections.forEach(section => {
         const sectionTop = section.offsetTop;
-        if (scrollY >= sectionTop - 200) {
+        const sectionHeight = section.clientHeight;
+        if (pageYOffset >= sectionTop - 200) {
             current = section.getAttribute('id');
         }
     });
-
-    navLinks.forEach(link => {
+    
+    document.querySelectorAll('.nav-link').forEach(link => {
         link.classList.remove('active');
         if (link.getAttribute('href').slice(1) === current) {
             link.classList.add('active');
@@ -139,170 +129,27 @@ window.addEventListener('scroll', () => {
     });
 });
 
-// ====== GALLERY FILTERING ======
-const filterButtons = document.querySelectorAll('.filter-btn');
-const galleryItems = document.querySelectorAll('.gallery-item');
-
-filterButtons.forEach(button => {
-    button.addEventListener('click', () => {
-        filterButtons.forEach(btn => btn.classList.remove('active'));
-        button.classList.add('active');
-
-        const filterValue = button.getAttribute('data-filter');
-
-        galleryItems.forEach(item => {
-            if (filterValue === 'all' || item.getAttribute('data-category') === filterValue) {
-                item.classList.remove('hidden');
-                setTimeout(() => {
-                    item.style.opacity = '1';
-                }, 10);
-            } else {
-                item.classList.add('hidden');
-                item.style.opacity = '0';
-            }
-        });
-    });
-});
-
-// ====== CONTACT FORM ======
-const contactForm = document.getElementById('contactForm');
-
-if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-
-        const name = contactForm.querySelector('input[type="text"]').value;
-        const message = currentLanguage === 'en' 
-            ? `Thank you ${name}, your message has been sent successfully. We will contact you soon.`
-            : `Gracias ${name}, tu mensaje ha sido enviado correctamente. Nos pondremos en contacto pronto.`;
-
-        alert(message);
-        contactForm.reset();
-    });
-}
-
-// ====== GSAP INITIALIZATION ======
-gsap.registerPlugin(ScrollTrigger);
-
-// Hero animation
-gsap.timeline()
-    .from('.hero-content h1', {
-        duration: 0.8,
-        opacity: 0,
-        y: 50,
-        ease: 'power3.out'
-    })
-    .from('.hero-content p', {
-        duration: 0.8,
-        opacity: 0,
-        y: 30,
-        ease: 'power3.out'
-    }, '-=0.4')
-    .from('.cta-button', {
-        duration: 0.8,
-        opacity: 0,
-        y: 30,
-        ease: 'power3.out'
-    }, '-=0.4');
-
-// Section titles animation on scroll
-gsap.utils.toArray('.section-title').forEach(title => {
-    gsap.from(title, {
-        scrollTrigger: {
-            trigger: title,
-            start: 'top 80%',
-            toggleActions: 'play none none none'
-        },
-        duration: 0.8,
-        opacity: 0,
-        y: 30,
-        ease: 'power3.out'
-    });
-});
-
-// Cards stagger animation
-gsap.utils.toArray('.why-us-card, .service-card, .stat-item, .gallery-item').forEach((card, index) => {
-    gsap.from(card, {
-        scrollTrigger: {
-            trigger: card,
-            start: 'top 85%',
-            toggleActions: 'play none none none'
-        },
-        duration: 0.6,
-        opacity: 0,
-        y: 30,
-        delay: index * 0.1,
-        ease: 'power3.out'
-    });
-});
-
-// Coverage map shapes hover animation
-document.querySelectorAll('.coverage-shape').forEach(shape => {
-    shape.addEventListener('mouseenter', function() {
-        gsap.to(this, {
-            duration: 0.3,
-            transform: 'scale(1.1)',
-            ease: 'power2.out'
-        });
-    });
-    
-    shape.addEventListener('mouseleave', function() {
-        gsap.to(this, {
-            duration: 0.3,
-            transform: 'scale(1)',
-            ease: 'power2.out'
-        });
-    });
-});
-
-// ====== SWIPER CAROUSEL ======
-const testimonialsSwiper = new Swiper('.testimonials-carousel', {
-    loop: true,
-    slidesPerView: 1,
-    spaceBetween: 30,
-    autoplay: {
-        delay: 5000,
-        disableOnInteraction: false
-    },
-    pagination: {
-        el: '.swiper-pagination',
-        clickable: true,
-        dynamicBullets: true
-    },
-    navigation: {
-        nextEl: '.swiper-button-next',
-        prevEl: '.swiper-button-prev'
-    },
-    effect: 'fade',
-    fadeEffect: {
-        crossFade: true
-    }
-});
-
-// ====== SMOOTH SCROLL ======
+// Initialize page
 document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            const href = this.getAttribute('href');
-            if (href !== '#' && document.querySelector(href)) {
-                e.preventDefault();
-                const target = document.querySelector(href);
-                gsap.to(window, {
-                    duration: 0.6,
-                    scrollTo: target,
-                    ease: 'power2.inOut'
-                });
-            }
-        });
-    });
+    // Translations are initialized by translations.js
+    // Additional initialization can be done here if needed
 });
 
-// ====== PARALLAX EFFECT ON SCROLL ======
-gsap.to('.hero::before', {
-    scrollTrigger: {
-        trigger: '.hero',
-        scrub: true
-    },
-    opacity: 0.5,
-    duration: 1
-});
+// Generador de Galería (1.jpeg al 15.jpeg)
+const galleryGrid = document.getElementById('galleryGrid');
+
+if (galleryGrid) {
+    for (let i = 1; i <= 15; i++) {
+        const galleryItem = document.createElement('div');
+        galleryItem.className = 'gallery-item';
+        
+        const img = document.createElement('img');
+        img.src = `${i}.jpeg`;
+        img.alt = `Trabajo OA Build-Out ${i}`;
+        img.className = 'gallery-image';
+        img.loading = 'lazy'; // Mejora la carga de la página
+        
+        galleryItem.appendChild(img);
+        galleryGrid.appendChild(galleryItem);
+    }
+}
